@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jackelyn & Diego — Nuestra Boda</title>
+  <meta name="description" content="Te invitamos a celebrar nuestro matrimonio. Domingo 7 de Marzo de 2027 · Centro de Convenciones Villa Illariy, Pachacamac." />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Cormorant Garamond, Great Vibes (script sutil para detalles) y Montserrat -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Tone.js para música ambiental suave generada sin URLs externas -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ivory: '#FAF8F3',
+            cream: '#F3EFE6',
+            olive: {
+              DEFAULT: '#55633A',
+              dark: '#424D2C',
+              light: '#6D7D4E',
+              soft: '#E9ECE2'
+            },
+            gold: {
+              DEFAULT: '#B89B5E',
+              light: '#D4BF8E',
+              dark: '#967B42',
+              soft: '#F4EFE1'
+            },
+            ink: '#34382E'
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            script: ['"Great Vibes"', 'cursive'],
+            sans: ['"Montserrat"', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF8F3;
+      color: #34382E;
+      font-family: 'Montserrat', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Textura sutil tipo papel de algodón */
+    .paper-bg {
+      background-color: #FAF8F3;
+      background-image: radial-gradient(rgba(184, 155, 94, 0.07) 1px, transparent 0);
+      background-size: 24px 24px;
+    }
+
+    /* Animación de apertura del sobre */
+    #envelope-overlay {
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.9s ease;
+    }
+    #envelope-overlay.is-open {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .envelope-flap {
+      transform-origin: top center;
+      transition: transform 0.85s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    #envelope-overlay.opening .envelope-flap {
+      transform: rotateX(180deg);
+    }
+    .envelope-letter {
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+    }
+    #envelope-overlay.opening .envelope-letter {
+      transform: translateY(-70px);
+    }
+    .wax-seal {
+      transition: transform 0.4s ease, opacity 0.4s ease;
+      box-shadow: 0 8px 20px rgba(150, 123, 66, 0.38), inset 0 2px 4px rgba(255, 255, 255, 0.45);
+    }
+    #envelope-overlay.opening .wax-seal {
+      transform: translate(-50%, -50%) scale(0.75);
+      opacity: 0;
+    }
+
+    /* Animaciones suaves al hacer scroll */
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Efecto de brillo sutil en el sello dorado */
+    @keyframes softPulse {
+      0%, 100% { box-shadow: 0 8px 22px rgba(184, 155, 94, 0.38), 0 0 0 0 rgba(184, 155, 94, 0.35); }
+      50% { box-shadow: 0 8px 22px rgba(184, 155, 94, 0.5), 0 0 0 12px rgba(184, 155, 94, 0); }
+    }
+    .seal-pulse {
+      animation: softPulse 2.8s infinite ease-in-out;
+    }
+
+    /* Tarjeta de pase en forma de arco */
+    .arch-card {
+      border-top-left-radius: 9999px;
+      border-top-right-radius: 9999px;
+      border-bottom-left-radius: 1.5rem;
+      border-bottom-right-radius: 1.5rem;
+    }
+
+    /* Toast de notificación */
+    #toast {
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* Barras de ecualizador del botón de música */
+    @keyframes barWave {
+      0%, 100% { height: 4px; }
+      50% { height: 14px; }
+    }
+    .music-playing .eq-bar-1 { animation: barWave 0.9s infinite ease-in-out; }
+    .music-playing .eq-bar-2 { animation: barWave 0.9s infinite ease-in-out 0.2s; }
+    .music-playing .eq-bar-3 { animation: barWave 0.9s infinite ease-in-out 0.4s; }
+
+    /* Ampersand clásico recto para que no parezca una "E" cursiva */
+    .amp {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: normal;
+      font-weight: 400;
+    }
+  </style>
+</head>
+
+<body class="paper-bg antialiased selection:bg-olive/20 selection:text-olive-dark">
+
+  <!-- =========================================================
+       1. PANTALLA DE BIENVENIDA TIPO SOBRE INTERACTIVO
+  ========================================================== -->
+  <div id="envelope-overlay" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#F3EFE6] px-5">
+    <!-- Detalle floral superior sutil -->
+    <div class="mb-6 text-center">
+      <p class="text-[11px] uppercase tracking-[0.35em] text-olive/80 font-medium mb-1">Nuestra Boda</p>
+      <h1 class="font-serif text-4xl sm:text-5xl text-olive tracking-wide">
+        Jackelyn <span class="amp text-gold">&amp;</span> Diego
+      </h1>
+    </div>
+
+    <!-- Contenedor del sobre -->
+    <div class="relative w-full max-w-[340px] sm:max-w-[380px] aspect-[1.42/1] [perspective:1200px]">
+      <!-- Interior del sobre -->
+      <div class="absolute inset-0 rounded-xl bg-[#EAE4D6] shadow-2xl border border-gold/25"></div>
+
+      <!-- Carta interna que sobresale al abrir -->
+      <div class="envelope-letter absolute inset-x-4 top-3 bottom-3 rounded-lg bg-ivory border border-gold/30 shadow-md flex flex-col items-center justify-center text-center px-4">
+        <p class="text-[10px] uppercase tracking-[0.3em] text-gold-dark mb-1">07 · 03 · 2027</p>
+        <p class="font-serif italic text-xl text-olive">¡Nos casamos!</p>
+        <div class="w-10 h-[1px] bg-gold/60 my-2"></div>
+        <p class="text-[11px] text-ink/70">Pachacamac · Lima</p>
+      </div>
+
+      <!-- Pliegue frontal izquierdo, derecho e inferior -->
+      <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 380 268" preserveAspectRatio="none">
+        <polygon points="0,0 190,145 0,268" fill="#F6F2E9" stroke="#DFD6C3" stroke-width="0.8"/>
+        <polygon points="380,0 190,145 380,268" fill="#F2EDE2" stroke="#DFD6C3" stroke-width="0.8"/>
+        <polygon points="0,268 190,130 380,268" fill="#FAF8F3" stroke="#E0D7C5" stroke-width="1"/>
+      </svg>
+
+      <!-- Solapa superior del sobre -->
+      <div class="envelope-flap absolute inset-x-0 top-0 h-[56%] z-10 pointer-events-none">
+        <svg class="w-full h-full drop-shadow-sm" viewBox="0 0 380 150" preserveAspectRatio="none">
+          <polygon points="0,0 380,0 190,146" fill="#EFEAE0" stroke="#D9CEB8" stroke-width="1"/>
+        </svg>
+      </div>
+
+      <!-- Sello dorado interactivo "J & D" -->
+      <button
+        id="seal-btn"
+        onclick="openInvitation()"
+        aria-label="Abrir invitación"
+        class="wax-seal seal-pulse absolute left-1/2 top-[54%] -translate-x-1/2 -translate-y-1/2 z-20 w-20 h-20 rounded-full bg-gradient-to-br from-[#D4BF8E] via-[#B89B5E] to-[#967B42] border-2 border-[#E6D6AE] flex items-center justify-center cursor-pointer focus:outline-none"
+      >
+        <div class="w-16 h-16 rounded-full border border-ivory/45 flex items-center justify-center">
+          <span class="font-serif text-ivory text-lg tracking-wider font-medium">J<span class="amp">&amp;</span>D</span>
+        </div>
+      </button>
+    </div>
+
+    <!-- Botón explícito para abrir -->
+    <button
+      onclick="openInvitation()"
+      class="mt-10 px-8 py-3 rounded-full bg-olive text-ivory text-xs uppercase tracking-[0.25em] font-medium shadow-lg shadow-olive/20 hover:bg-olive-dark active:scale-95 transition-all cursor-pointer"
+    >
+      Abrir invitación
+    </button>
+
+    <p class="mt-4 text-[11px] text-ink/55 tracking-wide">
+      Toca el sello o el botón para descubrir los detalles
+    </p>
+  </div>
+
+  <!-- =========================================================
+       BOTÓN FLOTANTE DE MÚSICA AMBIENTAL (OPCIONAL)
+  ========================================================== -->
+  <button
+    id="music-toggle"
+    onclick="toggleMusic()"
+    title="Música ambiental"
+    aria-label="Activar o pausar música ambiental"
+    class="fixed bottom-5 right-5 z-40 w-12 h-12 rounded-full bg-ivory/95 backdrop-blur border border-gold/40 shadow-lg flex items-center justify-center gap-[3px] text-olive hover:bg-gold-soft active:scale-95 transition-all cursor-pointer"
+  >
+    <span class="eq-bar-1 w-[3px] h-[5px] bg-olive rounded-full"></span>
+    <span class="eq-bar-2 w-[3px] h-[10px] bg-gold-dark rounded-full"></span>
+    <span class="eq-bar-3 w-[3px] h-[6px] bg-olive rounded-full"></span>
+  </button>
+
+  <!-- =========================================================
+       CONTENIDO PRINCIPAL DE LA INVITACIÓN
+  ========================================================== -->
+  <main class="max-w-xl mx-auto px-5 py-8 sm:py-12 space-y-16 sm:space-y-20">
+
+    <!-- -------------------------------------------------------
+         2. SECCIÓN PRINCIPAL (PORTADA)
+    -------------------------------------------------------- -->
+    <section class="relative bg-ivory rounded-3xl border border-gold/30 shadow-[0_14px_45px_rgba(85,99,58,0.08)] px-6 sm:px-10 py-12 text-center overflow-hidden">
+      <!-- Ornamento botánico superior izquierdo (SVG inline) -->
+      <svg class="absolute -top-3 -left-3 w-32 h-32 text-olive/20 pointer-events-none" viewBox="0 0 120 120" fill="none">
+        <path d="M5 10C30 15 55 35 72 68" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M22 16C18 30 22 44 33 48" stroke="currentColor" stroke-width="1.2" fill="currentColor" fill-opacity="0.18"/>
+        <path d="M40 28C48 18 62 18 68 26" stroke="#B89B5E" stroke-width="1.2" fill="#B89B5E" fill-opacity="0.22"/>
+        <path d="M12 36C24 42 28 56 22 68" stroke="currentColor" stroke-width="1.2" fill="currentColor" fill-opacity="0.15"/>
+        <circle cx="52" cy="40" r="8" fill="#55633A" fill-opacity="0.16"/>
+        <circle cx="30" cy="24" r="5" fill="#B89B5E" fill-opacity="0.25"/>
+      </svg>
+
+      <!-- Ornamento botánico inferior derecho (SVG inline) -->
+      <svg class="absolute -bottom-3 -right-3 w-32 h-32 text-olive/20 pointer-events-none rotate-180" viewBox="0 0 120 120" fill="none">
+        <path d="M5 10C30 15 55 35 72 68" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M22 16C18 30 22 44 33 48" stroke="currentColor" stroke-width="1.2" fill="currentColor" fill-opacity="0.18"/>
+        <path d="M40 28C48 18 62 18 68 26" stroke="#B89B5E" stroke-width="1.2" fill="#B89B5E" fill-opacity="0.22"/>
+        <circle cx="52" cy="40" r="8" fill="#55633A" fill-opacity="0.16"/>
+      </svg>
+
+      <!-- Marco interior sutil -->
+      <div class="relative z-10 border border-olive/15 rounded-2xl px-4 sm:px-7 py-9 sm:py-11">
+        <p class="font-serif italic text-[15px] sm:text-base leading-relaxed text-ink/85 mb-8">
+          “Después de compartir tantos momentos hermosos, historias y un camino lleno de amor, hemos decidido dar el paso más importante y comenzar una nueva etapa juntos. Y queremos celebrarlo rodeados de las personas que más queremos y que han sido parte de nuestra historia.”
+        </p>
+
+        <!-- Nombres principales -->
+        <h2 class="font-serif text-[2.6rem] sm:text-[3.4rem] leading-tight text-olive tracking-wide font-normal">
+          Jackelyn <span class="amp text-gold">&amp;</span> Diego
+        </h2>
+
+        <div class="flex items-center justify-center gap-3 my-5">
+          <span class="w-10 h-[1px] bg-gold/50"></span>
+          <span class="w-1.5 h-1.5 rounded-full bg-gold"></span>
+          <span class="w-10 h-[1px] bg-gold/50"></span>
+        </div>
+
+        <p class="text-[11px] sm:text-xs uppercase tracking-[0.26em] text-ink/70 font-medium">
+          Te invitamos a <strong class="text-olive font-semibold">Nuestro Matrimonio</strong>
+        </p>
+        <p class="text-xs text-ink/60 mt-1 mb-8">que se realizará el día</p>
+
+        <!-- Bloque de Fecha, Hora y Recepción fiel a la tarjeta física -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 border-y border-olive/20 divide-y sm:divide-y-0 sm:divide-x divide-olive/20 py-5 mb-8">
+          <div class="py-3 sm:py-1 px-2">
+            <p class="text-[10px] uppercase tracking-[0.25em] text-gold-dark font-semibold mb-1">Domingo</p>
+            <p class="font-serif text-2xl text-olive font-medium">7 Marzo</p>
+            <p class="text-xs text-ink/70 mt-0.5">2027</p>
+          </div>
+
+          <div class="py-3 sm:py-1 px-2">
+            <p class="text-[10px] uppercase tracking-[0.25em] text-gold-dark font-semibold mb-1">Hora</p>
+            <p class="font-serif text-2xl text-olive font-medium">4:30 pm</p>
+            <p class="text-xs text-ink/70 mt-0.5">hora exacta</p>
+          </div>
+
+          <div class="py-3 sm:py-1 px-2">
+            <p class="text-[10px] uppercase tracking-[0.25em] text-gold-dark font-semibold mb-1">Recepción</p>
+            <p class="font-serif text-lg leading-snug text-olive font-medium">Centro de Convenciones Villa Illariy</p>
+            <p class="text-xs text-ink/70 mt-0.5">Pachacamac</p>
+          </div>
+        </div>
+
+        <!-- Cuenta regresiva en vivo -->
+        <div class="mb-8">
+          <p class="text-[10px] uppercase tracking-[0.3em] text-olive/70 mb-4">Faltan para el gran día</p>
+          <div class="grid grid-cols-4 gap-2 sm:gap-3 max-w-sm mx-auto">
+            <div class="bg-cream/90 border border-gold/25 rounded-xl py-3 px-1">
+              <div id="cd-days" class="font-serif text-2xl sm:text-3xl text-olive font-semibold leading-none">--</div>
+              <div class="text-[9px] uppercase tracking-[0.18em] text-ink/60 mt-1.5">Días</div>
+            </div>
+            <div class="bg-cream/90 border border-gold/25 rounded-xl py-3 px-1">
+              <div id="cd-hours" class="font-serif text-2xl sm:text-3xl text-olive font-semibold leading-none">--</div>
+              <div class="text-[9px] uppercase tracking-[0.18em] text-ink/60 mt-1.5">Horas</div>
+            </div>
+            <div class="bg-cream/90 border border-gold/25 rounded-xl py-3 px-1">
+              <div id="cd-minutes" class="font-serif text-2xl sm:text-3xl text-olive font-semibold leading-none">--</div>
+              <div class="text-[9px] uppercase tracking-[0.18em] text-ink/60 mt-1.5">Min</div>
+            </div>
+            <div class="bg-cream/90 border border-gold/25 rounded-xl py-3 px-1">
+              <div id="cd-seconds" class="font-serif text-2xl sm:text-3xl text-gold-dark font-semibold leading-none">--</div>
+              <div class="text-[9px] uppercase tracking-[0.18em] text-ink/60 mt-1.5">Seg</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Botón a Google Maps -->
+        <a
+          href="https://www.google.com/maps/search/?api=1&query=Centro+de+Convenciones+Villa+Illariy+Pachacamac"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-olive text-ivory text-xs uppercase tracking-[0.2em] font-medium shadow-md shadow-olive/20 hover:bg-olive-dark active:scale-95 transition-all"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.373-6-10a6 6 0 1112 0c0 4.627-6 10-6 10z"/>
+            <circle cx="12" cy="11" r="2.2" fill="currentColor" stroke="none"/>
+          </svg>
+          Ver ubicación en Google Maps
+        </a>
+
+        <p class="font-serif italic text-sm text-ink/75 mt-7">
+          ¡Nos encantaría verte ahí y celebrar juntos la vida y el amor!
+        </p>
+      </div>
+    </section>
+
+    <!-- -------------------------------------------------------
+         3. NUESTRA HISTORIA (LÍNEA DE TIEMPO)
+    -------------------------------------------------------- -->
+    <section class="reveal bg-ivory rounded-3xl border border-gold/25 shadow-[0_10px_35px_rgba(85,99,58,0.06)] px-6 sm:px-10 py-11">
+      <div class="text-center mb-10">
+        <p class="text-[10px] uppercase tracking-[0.35em] text-gold-dark font-semibold mb-2">Nuestro Camino</p>
+        <h3 class="font-serif text-3xl sm:text-4xl text-olive">Nuestra Historia</h3>
+        <div class="w-12 h-[1px] bg-gold/60 mx-auto mt-3"></div>
+      </div>
+
+      <div class="relative max-w-sm mx-auto">
+        <!-- Línea vertical dorada -->
+        <div class="absolute left-5 top-2 bottom-2 w-[1.5px] bg-gradient-to-b from-gold/25 via-gold to-olive"></div>
+
+        <div class="space-y-8">
+          <!-- Hito 1 -->
+          <div class="reveal relative pl-14">
+            <div class="absolute left-[13px] top-1.5 w-4 h-4 rounded-full bg-ivory border-2 border-gold flex items-center justify-center">
+              <span class="w-1.5 h-1.5 rounded-full bg-gold"></span>
+            </div>
+            <p class="text-[11px] uppercase tracking-[0.22em] text-gold-dark font-semibold">01 / 11 / 2020</p>
+            <h4 class="font-serif italic text-2xl text-olive mt-0.5">Nos conocimos</h4>
+            <p class="text-xs text-ink/65 mt-1 leading-relaxed">El día en que nuestros caminos se cruzaron por primera vez.</p>
+          </div>
+
+          <!-- Hito 2 -->
+          <div class="reveal relative pl-14">
+            <div class="absolute left-[13px] top-1.5 w-4 h-4 rounded-full bg-ivory border-2 border-gold flex items-center justify-center">
+              <span class="w-1.5 h-1.5 rounded-full bg-gold"></span>
+            </div>
+            <p class="text-[11px] uppercase tracking-[0.22em] text-gold-dark font-semibold">06 / 03 / 2021</p>
+            <h4 class="font-serif italic text-2xl text-olive mt-0.5">Nos enamoramos</h4>
+            <p class="text-xs text-ink/65 mt-1 leading-relaxed">Decidimos caminar juntos y construir nuestra historia.</p>
+          </div>
+
+          <!-- Hito 3 -->
+          <div class="reveal relative pl-14">
+            <div class="absolute left-[13px] top-1.5 w-4 h-4 rounded-full bg-ivory border-2 border-gold flex items-center justify-center">
+              <span class="w-1.5 h-1.5 rounded-full bg-gold"></span>
+            </div>
+            <p class="text-[11px] uppercase tracking-[0.22em] text-gold-dark font-semibold">06 / 03 / 2026</p>
+            <h4 class="font-serif italic text-2xl text-olive mt-0.5">Nos comprometimos</h4>
+            <p class="text-xs text-ink/65 mt-1 leading-relaxed">La promesa más bonita: elegirnos para toda la vida.</p>
+          </div>
+
+          <!-- Hito 4 -->
+          <div class="reveal relative pl-14">
+            <div class="absolute left-[12px] top-1.5 w-[18px] h-[18px] rounded-full bg-olive border-2 border-gold-light shadow-sm flex items-center justify-center">
+              <svg class="w-2.5 h-2.5 text-ivory" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+              </svg>
+            </div>
+            <p class="text-[11px] uppercase tracking-[0.22em] text-olive font-semibold">07 / 03 / 2027</p>
+            <h4 class="font-serif italic text-2xl text-olive mt-0.5">Nos casamos</h4>
+            <p class="text-xs text-ink/65 mt-1 leading-relaxed">¡El comienzo de nuestra nueva etapa junto a ustedes!</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- -------------------------------------------------------
+         4. CÓDIGO DE VESTIMENTA (FORMAL & ELEGANTE)
+    -------------------------------------------------------- -->
+    <section class="reveal bg-ivory rounded-3xl border border-gold/25 shadow-[0_10px_35px_rgba(85,99,58,0.06)] px-6 sm:px-10 py-11 text-center">
+      <p class="text-[10px] uppercase tracking-[0.35em] text-gold-dark font-semibold mb-2">Código de Vestimenta</p>
+      <h3 class="font-serif text-3xl sm:text-4xl text-olive">
+        Formal <span class="amp text-gold">&amp;</span> Elegante
+      </h3>
+
+      <!-- Iconos minimalistas Caballero / Dama -->
+      <div class="grid grid-cols-2 gap-6 max-w-xs mx-auto my-8">
+        <div class="flex flex-col items-center">
+          <div class="w-16 h-16 rounded-2xl bg-cream border border-gold/30 flex items-center justify-center text-gold-dark mb-3">
+            <!-- Icono Terno (SVG inline) -->
+            <svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 4l6 4 6-4 3 3-2 13H5L3 7l3-3z"/>
+              <path d="M12 8v12"/>
+              <path d="M9 6l3 5 3-5"/>
+            </svg>
+          </div>
+          <p class="text-[10px] uppercase tracking-[0.22em] text-ink/60 font-medium">Caballero</p>
+          <p class="font-serif text-xl text-olive mt-0.5">Terno</p>
+        </div>
+
+        <div class="flex flex-col items-center">
+          <div class="w-16 h-16 rounded-2xl bg-cream border border-gold/30 flex items-center justify-center text-gold-dark mb-3">
+            <!-- Icono Vestido (SVG inline) -->
+            <svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 3l1 4h4l1-4"/>
+              <path d="M10 7L8 11l-3 9h14l-3-9-2-4"/>
+              <path d="M8.5 11h7"/>
+            </svg>
+          </div>
+          <p class="text-[10px] uppercase tracking-[0.22em] text-ink/60 font-medium">Dama</p>
+          <p class="font-serif text-xl text-olive mt-0.5">Vestido</p>
+        </div>
+      </div>
+
+      <p class="font-serif italic text-[15px] leading-relaxed text-ink/80 max-w-md mx-auto mb-8">
+        “El blanco es exclusivo de la novia, y en caballeros tonos claros son para el novio. Gracias por su delicadeza y consideración en este día tan especial.”
+      </p>
+
+      <!-- Paleta de colores sugeridos -->
+      <div>
+        <p class="text-[10px] uppercase tracking-[0.28em] text-olive/80 font-semibold mb-4">
+          Paleta de colores sugeridos
+        </p>
+        <div class="grid grid-cols-6 gap-y-4 gap-x-2 max-w-xs mx-auto justify-items-center">
+          <div class="group flex flex-col items-center" title="Azul marino">
+            <span class="w-8 h-8 rounded-full bg-[#1C3B50] shadow-sm border border-black/5"></span>
+          </div>
+          <div class="group flex flex-col items-center" title="Azul acero">
+            <span class="w-8 h-8 rounded-full bg-[#2E627C] shadow-sm border border-black/5"></span>
+          </div>
+          <div class="group flex flex-col items-center" title="Celeste agrisado">
+            <span class="w-8 h-8 rounded-full bg-[#69959E] shadow-sm border border-black/5"></span>
+          </div>
+          <div class="group flex flex-col items-center" title="Verde esmeralda">
+            <span class="w-8 h-8 rounded-full bg-[#127252] shadow-sm border border-black/5"></span>
+          </div>
+          <div class="group flex flex-col items-center" title="Verde bosque">
+            <span class="w-8 h-8 rounded-full bg-[#1B603F] shadow-sm border border-black/5"></span>
+          </div>
+          <div class="group flex flex-col items-center" title="Guinda / Vino">
+            <span class="w-8 h-8 rounded-full bg-[#771D35] shadow-sm border border-black/5"></span>
+          </div>
+          <div class="group flex flex-col items-center" title="Borgoña">
+            <span class="w-8 h-8 rounded-full bg-[#801E38] shadow-sm border border-black/5"></span>
+          </div>
+          <div class="group flex flex-col items-center" title="Terracota">
+            <span class="w-8 h-8 rounded-full bg-[#C36529] shadow-sm border border-black/5"></span>
+          </div>
+          <div class="group flex flex-col items-center" title="Mostaza / Dorado">
+            <span class="w-8 h-8 rounded-full bg-[#C48B2D] shadow-sm border border-black/5"></span>
+          </div>
+          <div class="group flex flex-col items-center" title="Beige / Arena">
+            <span class="w-8 h-8 rounded-full bg-[#D8BFA0] shadow-sm border border-black/5"></span>
+          </div>
+          <div class="group flex flex-col items-center" title="Gris topo">
+            <span class="w-8 h-8 rounded-full bg-[#8E8B82] shadow-sm border border-black/5"></span>
+          </div>
+          <div class="group flex flex-col items-center" title="Negro">
+            <span class="w-8 h-8 rounded-full bg-[#1E1E1E] shadow-sm border border-black/5"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- -------------------------------------------------------
+         5. MESA DE REGALOS ("UN DETALLE CON CARIÑO")
+    -------------------------------------------------------- -->
+    <section class="reveal bg-ivory rounded-3xl border border-gold/25 shadow-[0_10px_35px_rgba(85,99,58,0.06)] px-6 sm:px-10 py-11 text-center">
+      <p class="text-[10px] uppercase tracking-[0.35em] text-gold-dark font-semibold mb-2">Mesa de Regalos</p>
+      <h3 class="font-serif text-3xl sm:text-4xl text-olive">Un detalle con cariño</h3>
+      <div class="w-12 h-[1px] bg-gold/60 mx-auto my-3"></div>
+
+      <p class="text-sm text-ink/75 max-w-md mx-auto leading-relaxed mb-8">
+        Lo más importante para nosotros es celebrar a su lado. Si desean hacernos llegar un detalle, lo acogemos con mucho afecto.
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
+        <!-- Tarjeta BCP -->
+        <div class="bg-cream/80 border border-gold/30 rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-[0.22em] text-olive mb-3">BCP</p>
+
+            <div class="mb-3">
+              <p class="text-[10px] uppercase tracking-[0.15em] text-ink/55">Número de cuenta</p>
+              <div class="flex items-center justify-between gap-2 mt-1">
+                <code class="text-sm font-medium text-ink tracking-wide select-all">8983430245017</code>
+                <button
+                  onclick="copyText('8983430245017', 'Cuenta BCP copiada')"
+                  class="px-2.5 py-1 rounded-lg bg-ivory border border-gold/40 text-[10px] uppercase tracking-wider font-medium text-olive hover:bg-olive hover:text-ivory active:scale-95 transition-all cursor-pointer"
+                >
+                  Copiar
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <p class="text-[10px] uppercase tracking-[0.15em] text-ink/55">Número de cuenta CCI</p>
+              <div class="flex items-center justify-between gap-2 mt-1">
+                <code class="text-xs font-medium text-ink tracking-tight select-all break-all">00389801343024501743</code>
+                <button
+                  onclick="copyText('00389801343024501743', 'CCI BCP copiado')"
+                  class="shrink-0 px-2.5 py-1 rounded-lg bg-ivory border border-gold/40 text-[10px] uppercase tracking-wider font-medium text-olive hover:bg-olive hover:text-ivory active:scale-95 transition-all cursor-pointer"
+                >
+                  Copiar
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tarjeta INTERBANK -->
+        <div class="bg-cream/80 border border-gold/30 rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-[0.22em] text-olive mb-3">Interbank</p>
+
+            <div class="mb-3">
+              <p class="text-[10px] uppercase tracking-[0.15em] text-ink/55">Número de cuenta</p>
+              <div class="flex items-center justify-between gap-2 mt-1">
+                <code class="text-sm font-medium text-ink tracking-wide select-all">8983430245017</code>
+                <button
+                  onclick="copyText('8983430245017', 'Cuenta Interbank copiada')"
+                  class="px-2.5 py-1 rounded-lg bg-ivory border border-gold/40 text-[10px] uppercase tracking-wider font-medium text-olive hover:bg-olive hover:text-ivory active:scale-95 transition-all cursor-pointer"
+                >
+                  Copiar
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <p class="text-[10px] uppercase tracking-[0.15em] text-ink/55">Número de cuenta CCI</p>
+              <div class="flex items-center justify-between gap-2 mt-1">
+                <code class="text-xs font-medium text-ink tracking-tight select-all break-all">00389801343024501743</code>
+                <button
+                  onclick="copyText('00389801343024501743', 'CCI Interbank copiado')"
+                  class="shrink-0 px-2.5 py-1 rounded-lg bg-ivory border border-gold/40 text-[10px] uppercase tracking-wider font-medium text-olive hover:bg-olive hover:text-ivory active:scale-95 transition-all cursor-pointer"
+                >
+                  Copiar
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="font-script text-4xl text-gold mt-7">¡Gracias!</p>
+    </section>
+
+    <!-- -------------------------------------------------------
+         6. PASE DE INVITACIÓN (TARJETA VERDE OLIVA EN FORMA DE ARCO)
+    -------------------------------------------------------- -->
+    <section class="reveal flex justify-center">
+      <div class="arch-card relative w-full max-w-md bg-olive text-ivory px-7 sm:px-10 pt-20 pb-12 text-center shadow-[0_18px_45px_rgba(66,77,44,0.28)] border-2 border-gold/50">
+        <!-- Línea interior decorativa -->
+        <div class="arch-card absolute inset-2.5 border border-gold/30 pointer-events-none"></div>
+
+        <div class="relative z-10">
+          <p class="text-[11px] uppercase tracking-[0.34em] text-ivory/90 font-light">Con Cariño</p>
+          <h3 class="font-script text-5xl sm:text-6xl text-gold-light mt-2 mb-4">Estás Invitado</h3>
+          <div class="w-12 h-[1px] bg-gold-light/70 mx-auto mb-6"></div>
+
+          <p class="font-serif text-[17px] leading-relaxed text-ivory/95 mb-4">
+            Queremos que esta noche sea un respiro para ti y un recuerdo para todos. Por eso, pensamos nuestra celebración como una velada para adultos.
+          </p>
+          <p class="font-serif text-base text-ivory/90 mb-5">
+            Gracias por entenderlo con tanto cariño.
+          </p>
+          <p class="font-serif italic text-[15px] leading-relaxed text-gold-light/95 mb-8">
+            «Se busca gente con poca vergüenza y muchas ganas de bailar para evento de alto riesgo. Abstenerse personas con sueño temprano.»
+          </p>
+
+          <div class="pt-4 border-t border-gold/30">
+            <p class="font-serif text-xl sm:text-2xl text-ivory tracking-wide">
+              Invitación válida para ( <span id="passes-display" class="text-gold-light font-semibold px-1">&nbsp;&nbsp;</span> ) personas
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- -------------------------------------------------------
+         7. CONFIRMACIÓN DE ASISTENCIA (RSVP) POR WHATSAPP
+    -------------------------------------------------------- -->
+    <section class="reveal bg-ivory rounded-3xl border border-gold/25 shadow-[0_10px_35px_rgba(85,99,58,0.06)] px-6 sm:px-10 py-11">
+      <div class="text-center mb-7">
+        <p class="text-[10px] uppercase tracking-[0.35em] text-gold-dark font-semibold mb-2">Asistencia</p>
+        <h3 class="font-serif text-3xl sm:text-4xl text-olive">Confirma tu asistencia</h3>
+        <div class="w-12 h-[1px] bg-gold/60 mx-auto mt-3"></div>
+        <p class="text-xs text-ink/65 mt-3">Tu presencia es muy importante para nosotros. Confírmanos por WhatsApp.</p>
+      </div>
+
+      <form id="rsvp-form" onsubmit="sendWhatsAppRSVP(event)" class="space-y-4">
+        <div>
+          <label for="rsvp-name" class="block text-[11px] uppercase tracking-[0.18em] text-olive font-medium mb-1.5">
+            Nombre completo
+          </label>
+          <input
+            type="text"
+            id="rsvp-name"
+            required
+            placeholder="Ej. María Gómez"
+            class="w-full rounded-xl bg-cream/70 border border-gold/30 px-4 py-3 text-sm text-ink placeholder:text-ink/40 focus:outline-none focus:border-olive focus:ring-2 focus:ring-olive/15 transition"
+          />
+        </div>
+
+        <div>
+          <span class="block text-[11px] uppercase tracking-[0.18em] text-olive font-medium mb-1.5">
+            ¿Asistirás?
+          </span>
+          <div class="grid grid-cols-2 gap-3">
+            <label class="cursor-pointer">
+              <input type="radio" name="attendance" value="Sí, ahí estaré" checked class="peer sr-only" />
+              <div class="rounded-xl border border-gold/30 bg-cream/60 py-3 px-3 text-center text-xs font-medium text-ink/80 peer-checked:bg-olive peer-checked:text-ivory peer-checked:border-olive transition-all">
+                Sí, ahí estaré
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="attendance" value="No podré asistir" class="peer sr-only" />
+              <div class="rounded-xl border border-gold/30 bg-cream/60 py-3 px-3 text-center text-xs font-medium text-ink/80 peer-checked:bg-olive peer-checked:text-ivory peer-checked:border-olive transition-all">
+                No podré asistir
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <label for="rsvp-guests" class="block text-[11px] uppercase tracking-[0.18em] text-olive font-medium mb-1.5">
+            Número de asistentes (máx. 2)
+          </label>
+          <input
+            type="number"
+            id="rsvp-guests"
+            min="1"
+            max="2"
+            value="1"
+            class="w-full rounded-xl bg-cream/70 border border-gold/30 px-4 py-3 text-sm text-ink focus:outline-none focus:border-olive focus:ring-2 focus:ring-olive/15 transition"
+          />
+        </div>
+
+        <div>
+          <label for="rsvp-message" class="block text-[11px] uppercase tracking-[0.18em] text-olive font-medium mb-1.5">
+            Mensaje para los novios (opcional)
+          </label>
+          <textarea
+            id="rsvp-message"
+            rows="3"
+            placeholder="Escríbenos unas palabras o indícanos alguna restricción alimentaria..."
+            class="w-full rounded-xl bg-cream/70 border border-gold/30 px-4 py-3 text-sm text-ink placeholder:text-ink/40 focus:outline-none focus:border-olive focus:ring-2 focus:ring-olive/15 transition resize-none"
+          ></textarea>
+        </div>
+
+        <button
+          type="submit"
+          class="w-full mt-2 py-3.5 px-6 rounded-full bg-olive text-ivory text-xs uppercase tracking-[0.2em] font-medium shadow-lg shadow-olive/20 hover:bg-olive-dark active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <!-- Icono WhatsApp -->
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.82 14.01c-.24.68-1.42 1.3-1.95 1.38-.5.08-1.12.11-1.81-.11-.42-.13-.95-.31-1.64-.61-2.89-1.25-4.78-4.16-4.92-4.35-.14-.19-1.17-1.56-1.17-2.97 0-1.41.74-2.1 1-2.39.26-.29.57-.36.76-.36.19 0 .38 0 .55.01.18.01.41-.07.64.49.24.57.81 1.97.88 2.11.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.12.59.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.42.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.38-.24.64-.14.26.1 1.67.79 1.96.93.29.14.48.21.55.33.07.12.07.69-.17 1.37z"/>
+          </svg>
+          Confirmar por WhatsApp
+        </button>
+      </form>
+    </section>
+
+    <!-- Pie de página -->
+    <footer class="text-center pb-10 pt-2">
+      <p class="font-serif text-2xl text-olive">
+        Jackelyn <span class="amp text-gold">&amp;</span> Diego
+      </p>
+      <p class="text-[11px] uppercase tracking-[0.28em] text-ink/50 mt-2">
+        07 · 03 · 2027 · Pachacamac, Lima
+      </p>
+    </footer>
+  </main>
+
+  <!-- Toast de notificación -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 translate-y-4 opacity-0 pointer-events-none z-50 px-5 py-2.5 rounded-full bg-olive-dark text-ivory text-xs tracking-wide shadow-xl flex items-center gap-2"
+  >
+    <svg class="w-4 h-4 text-gold-light" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+    </svg>
+    <span id="toast-text">Copiado</span>
+  </div>
+
+  <!-- =========================================================
+       JAVASCRIPT: INTERACTIVIDAD, CUENTA REGRESIVA, AUDIO, RSVP
+  ========================================================== -->
+  <script>
+    // --- CONFIGURACIÓN PRINCIPAL ---
+    // Cambia este número por el WhatsApp de Jackelyn o Diego (con código de país, sin + ni espacios)
+    // Ejemplo para Perú: '51987654321'
+    const WHATSAPP_NUMBER = '922711590';
+
+    // Fecha objetivo: 7 de marzo de 2027, 4:30 pm hora de Perú (UTC-5)
+    const WEDDING_DATE = new Date('2027-03-07T16:30:00-05:00').getTime();
+
+    // --- 1. APERTURA DEL SOBRE ---
+    let invitationOpened = false;
+    function openInvitation() {
+      if (invitationOpened) return;
+      invitationOpened = true;
+      const overlay = document.getElementById('envelope-overlay');
+      overlay.classList.add('opening');
+
+      setTimeout(() => {
+        overlay.classList.add('is-open');
+        // Activa animaciones visibles de inmediato
+        document.querySelectorAll('.reveal').forEach(el => {
+          const rect = el.getBoundingClientRect();
+          if (rect.top < window.innerHeight * 0.95) el.classList.add('visible');
+        });
+      }, 650);
+    }
+
+    // --- 2. MÚSICA AMBIENTAL SUAVE (Tone.js) ---
+    let isMusicPlaying = false;
+    let musicLoop = null;
+    let synth = null;
+
+    function initAmbientMusic() {
+      if (synth) return;
+      const reverb = new Tone.Reverb({ decay: 4.5, wet: 0.55 }).toDestination();
+      synth = new Tone.PolySynth(Tone.Synth, {
+        oscillator: { type: 'sine' },
+        envelope: { attack: 1.2, decay: 0.8, sustain: 0.5, release: 2.5 }
+      }).connect(reverb);
+      synth.volume.value = -16;
+
+      // Acordes románticos suaves en Re Mayor / Sol Mayor
+      const chords = [
+        ['D4', 'F#4', 'A4', 'C#5'],
+        ['G3', 'B3', 'D4', 'F#4'],
+        ['B3', 'D4', 'F#4', 'A4'],
+        ['A3', 'C#4', 'E4', 'G4']
+      ];
+      let idx = 0;
+      musicLoop = new Tone.Loop(time => {
+        synth.triggerAttackRelease(chords[idx], '2n', time);
+        idx = (idx + 1) % chords.length;
+      }, '1m');
+      Tone.Transport.bpm.value = 64;
+    }
+
+    async function toggleMusic() {
+      const btn = document.getElementById('music-toggle');
+      try {
+        await Tone.start();
+        initAmbientMusic();
+        if (!isMusicPlaying) {
+          musicLoop.start(0);
+          Tone.Transport.start();
+          isMusicPlaying = true;
+          btn.classList.add('music-playing');
+          showToast('Música ambiental activada');
+        } else {
+          Tone.Transport.pause();
+          isMusicPlaying = false;
+          btn.classList.remove('music-playing');
+          showToast('Música pausada');
+        }
+      } catch (e) {
+        showToast('No se pudo reproducir el audio');
+      }
+    }
+
+    // --- 3. CUENTA REGRESIVA EN VIVO ---
+    function updateCountdown() {
+      const now = Date.now();
+      const diff = WEDDING_DATE - now;
+
+      if (diff <= 0) {
+        document.getElementById('cd-days').textContent = '00';
+        document.getElementById('cd-hours').textContent = '00';
+        document.getElementById('cd-minutes').textContent = '00';
+        document.getElementById('cd-seconds').textContent = '00';
+        return;
+      }
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const minutes = Math.floor((diff / (1000 * 60)) % 60);
+      const seconds = Math.floor((diff / 1000) % 60);
+
+      document.getElementById('cd-days').textContent = String(days).padStart(2, '0');
+      document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
+      document.getElementById('cd-minutes').textContent = String(minutes).padStart(2, '0');
+      document.getElementById('cd-seconds').textContent = String(seconds).padStart(2, '0');
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // --- 4. LEER PARÁMETRO ?pases= DE LA URL ---
+    function loadPassesFromURL() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const pases = params.get('pases');
+        if (pases && !isNaN(pases) && Number(pases) > 0) {
+          const clean = Math.min(2, Math.floor(Number(pases)));
+          document.getElementById('passes-display').textContent = clean;
+          const guestInput = document.getElementById('rsvp-guests');
+          if (guestInput) guestInput.value = clean;
+        }
+      } catch (e) {
+        // Silencioso si no hay parámetros válidos
+      }
+    }
+    loadPassesFromURL();
+
+    // --- 5. COPIAR AL PORTAPAPELES (Compatible con iFrames) ---
+    let toastTimeout = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2400);
+    }
+
+    function copyText(text, label) {
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      temp.setAttribute('readonly', '');
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast(label || 'Copiado');
+      } catch (e) {
+        showToast('No se pudo copiar');
+      }
+      document.body.removeChild(temp);
+    }
+
+    // --- 6. CONFIRMACIÓN RSVP POR WHATSAPP ---
+    function sendWhatsAppRSVP(event) {
+      event.preventDefault();
+      const name = document.getElementById('rsvp-name').value.trim();
+      const attendance = document.querySelector('input[name="attendance"]:checked').value;
+      const guests = document.getElementById('rsvp-guests').value || '1';
+      const note = document.getElementById('rsvp-message').value.trim();
+
+      let message = `¡Hola Jackelyn & Diego! 💍\n`;
+      message += `Soy *${name}*.\n`;
+      message += `Confirmación: *${attendance}*\n`;
+      if (attendance.startsWith('Sí')) {
+        message += `Número de asistentes: *${guests}*\n`;
+      }
+      if (note) {
+        message += `Mensaje: ${note}\n`;
+      }
+      message += `\n¡Nos vemos el 7 de marzo de 2027!`;
+
+      const encoded = encodeURIComponent(message);
+      const baseUrl = WHATSAPP_NUMBER
+        ? `https://wa.me/${WHATSAPP_NUMBER}?text=${encoded}`
+        : `https://wa.me/?text=${encoded}`;
+
+      window.open(baseUrl, '_blank', 'noopener,noreferrer');
+      showToast('Abriendo WhatsApp...');
+    }
+
+    // --- 7. ANIMACIONES AL HACER SCROLL (Intersection Observer) ---
+    const observer = new IntersectionObserver(
+      entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
